@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}KitapNerede · Şehrindeki kitapları bul{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">Şehrindeki kitap pazarı</span>
+    <h1>Aradığın kitap belki birkaç sokak ötede.</h1>
+    <p>Satılık veya bağış kitapları şehir, ilçe, kategori ve yazar bilgisine göre bul. Kitap sahibiyle güvenli şekilde mesajlaş.</p>
+    <div class="hero-actions"><a class="btn primary" href="{{ url_for('book_new') }}">Kitabını Ekle</a><a class="btn ghost" href="#kitaplar">Kitaplara Bak</a></div>
+  </div>
+  <form class="search-card" method="get">
+    <input name="q" placeholder="Kitap adı, yazar veya açıklama" value="{{ filters.get('q','') }}">
+    <div class="grid2"><select name="city" data-city-select><option value="">Tüm şehirler</option>{% for c in CITIES %}<option value="{{c}}" {% if filters.get('city')==c %}selected{% endif %}>{{c}}</option>{% endfor %}</select><select name="district" data-district-select data-current="{{ filters.get('district','') }}"><option value="">Tüm ilçeler</option></select></div>
+    <select name="category"><option value="">Tüm kategoriler</option>{% for cat in CATEGORIES %}<option {% if filters.get('category')==cat %}selected{% endif %}>{{cat}}</option>{% endfor %}</select>
+    <label class="check"><input type="checkbox" name="donation" value="1" {% if filters.get('donation')=='1' %}checked{% endif %}> Sadece bağış kitapları</label>
+    <button class="btn primary full">Kitap Ara</button>
+  </form>
+</section>
+
+{% if orta_reklamlar %}<section class="center-ad ad-carousel" data-carousel>{% for ad in orta_reklamlar %}<a href="{{ ad.url or '#' }}" class="center-ad-item" data-duration="{{ ad.duration or 5 }}"><div><strong>{{ ad.title }}</strong>{% if ad.description %}<p>{{ ad.description }}</p>{% else %}<p>KitapNerede reklam panosu</p>{% endif %}</div>{% if ad.image %}<img src="{{ url_for('static', filename=ad.image) }}">{% else %}<span>Yönetim panelinden görsel eklenebilir</span>{% endif %}</a>{% endfor %}</section>{% endif %}
+
+<section id="kitaplar" class="section-head"><h2>Yayındaki Kitaplar</h2><p>Yeni eklenen kitaplar en üstte görünür.</p></section>
+<div class="book-grid">
+{% for book in books %}
+  <article class="book-card">
+    <a href="{{ url_for('book_detail', book_id=book.id) }}" class="cover">{% if book.image %}<img src="{{ url_for('static', filename=book.image) }}">{% else %}<div class="empty-cover">{{ book.title[:1] }}</div>{% endif %}</a>
+    <div class="book-body"><div class="meta">{{ book.city }}{% if book.district %} / {{ book.district }}{% endif %} · {{ book.category }}</div><h3><a href="{{ url_for('book_detail', book_id=book.id) }}">{{ book.title }}</a></h3><p>{{ book.author or 'Yazar belirtilmedi' }}</p><div class="price">{% if book.donation %}Bağış{% else %}{{ '%.2f'|format(book.price) }} TL{% endif %}</div></div>
+    <form method="post" action="{{ url_for('favorite', book_id=book.id) }}"><button class="fav {% if book.id in fav_ids %}on{% endif %}">♥</button></form>
+  </article>
+{% else %}<div class="empty-state">Bu filtrelerde kitap yok. İlk kitabı sen ekle.</div>{% endfor %}
+</div>
+{% endblock %}

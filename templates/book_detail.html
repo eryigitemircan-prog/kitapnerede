@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}{{ book.title }} · KitapNerede{% endblock %}
+{% block content %}
+<section class="detail">
+  <div class="detail-cover">{% if book.image %}<img src="{{ url_for('static', filename=book.image) }}">{% else %}<div class="empty-cover big">{{ book.title[:1] }}</div>{% endif %}</div>
+  <div class="detail-info">
+    <span class="eyebrow">{{ book.category }} · {{ book.city }}{% if book.district %} / {{ book.district }}{% endif %}</span>
+    <h1>{{ book.title }}</h1><p class="author">{{ book.author or 'Yazar belirtilmedi' }}</p>
+    <div class="price huge">{% if book.donation %}Bağış{% else %}{{ '%.2f'|format(book.price) }} TL{% endif %}</div>
+    <p>{{ book.description or 'Açıklama eklenmemiş.' }}</p>
+    <div class="owner"><div class="avatar-sm">{% if book.user_avatar %}<img src="{{ url_for('static', filename=book.user_avatar) }}">{% else %}{{ book.user_name[:1] }}{% endif %}</div><div><strong>{{ book.user_name }}</strong><span>{{ book.user_city }}{% if book.user_district %} / {{ book.user_district }}{% endif %}</span></div></div>
+    <div class="detail-actions">
+      {% if g.user and g.user.id != book.user_id %}<a class="btn primary" href="{{ url_for('conversation', user_id=book.user_id, book_id=book.id) }}">Mesaj Gönder</a>{% endif %}
+      <form method="post" action="{{ url_for('favorite', book_id=book.id) }}"><button class="btn ghost">{{ 'Favoriden Çıkar' if is_fav else 'Favorile' }}</button></form>
+      {% if g.user and g.user.id != book.user_id %}<button class="btn ghost" type="button" onclick="document.getElementById('reportBox').classList.toggle('open')">Kitabı Şikayet Et</button>{% endif %}
+      {% if g.user and (g.user.id==book.user_id or g.user.role=='admin') and book.status=='active' %}<form method="post" action="{{ url_for('delete_book', book_id=book.id) }}"><button class="btn danger">Yayından Kaldır</button></form>{% endif %}
+    </div>
+    {% if g.user and g.user.id != book.user_id %}<form id="reportBox" class="report-box" method="post" action="{{ url_for('report_book', book_id=book.id) }}"><textarea name="reason" placeholder="Şikayet sebebini kısa yaz"></textarea><button class="btn danger">Şikayeti Gönder</button></form>{% endif %}
+  </div>
+</section>
+<section class="section-head"><h2>Benzer kitaplar</h2></section><div class="book-grid compact">{% for s in similar %}<a class="mini-card" href="{{ url_for('book_detail', book_id=s.id) }}"><strong>{{ s.title }}</strong><span>{{ s.city }} · {% if s.donation %}Bağış{% else %}{{ s.price }} TL{% endif %}</span></a>{% else %}<div class="empty-state">Benzer kitap yok.</div>{% endfor %}</div>
+{% endblock %}

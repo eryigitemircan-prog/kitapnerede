@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Mesaj · KitapNerede{% endblock %}
+{% block content %}
+<section class="chat-shell">
+  <div class="chat-head"><a href="{{ url_for('profile') }}#mesajlar">← Profilim</a><div class="avatar-sm">{% if other.avatar %}<img src="{{ url_for('static', filename=other.avatar) }}">{% else %}{{ other.name[:1] }}{% endif %}</div><div><strong>{{ other.name }}</strong><span>{{ book.title if book else 'Genel konuşma' }}</span></div></div>
+  <div class="chat-body">{% for m in msgs %}<div class="bubble {% if m.sender_id==g.user.id %}me{% else %}them{% endif %}"><p>{{ m.body }}</p><span>{{ m.created_at[:16] }}</span></div>{% else %}<div class="empty-state">İlk mesajı yaz.</div>{% endfor %}</div>
+  <form class="chat-form" method="post"><input name="body" placeholder="Mesaj yaz..." autocomplete="off"><button>Gönder</button></form>
+</section>
+{% endblock %}

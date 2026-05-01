@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Profilim · KitapNerede{% endblock %}
+{% block content %}
+<section class="profile-hero clean modern-profile-hero">
+  <div class="profile-cover-glow"></div>
+  <div class="avatar-xl">{% if g.user.avatar %}<img src="{{ url_for('static', filename=g.user.avatar) }}">{% else %}{{ g.user.name[:1] }}{% endif %}</div>
+  <div class="profile-hero-copy"><span class="eyebrow">Profilim</span><h1>{{ g.user.name }}</h1><p>{{ g.user.city or 'Şehir yok' }}{% if g.user.district %} / {{ g.user.district }}{% endif %}</p><small>{{ g.user.bio or 'Profil açıklamanı Ayarlar bölümünden ekleyebilirsin.' }}</small></div>
+  <div class="profile-quick-stats">
+    <div><strong>{{ my_books|length }}</strong><span>Kitap</span></div>
+    <div><strong>{{ favs|length }}</strong><span>Favori</span></div>
+    <div><strong>{{ unread_count }}</strong><span>Yeni mesaj</span></div>
+  </div>
+</section>
+
+<div class="profile-layout">
+  <aside class="profile-sidebar">
+    <div class="sidebar-title">Hesap Merkezi</div>
+    <a href="#mesajlar"><span>💬 Mesajlar</span>{% if unread_count %}<b>{{ unread_count }}</b>{% endif %}</a>
+    <a href="#kitaplarim"><span>📚 Kitaplarım</span></a>
+    <a href="#favoriler"><span>♥ Favoriler</span></a>
+    <a href="#ayarlar"><span>⚙️ Ayarlar</span></a>
+  </aside>
+
+  <div class="profile-main">
+    <section id="mesajlar" class="panel messages-panel">
+      <div class="panel-title"><h2>Mesajlar</h2><p>Kitap görüşmelerin burada, sade ve anlaşılır.</p></div>
+      <div class="thread-list instagram-style">
+      {% for t in threads %}
+        <a class="thread" href="{{ url_for('conversation', user_id=(t.receiver_id if t.sender_id==g.user.id else t.sender_id), book_id=t.book_id or 0) }}">
+          <div class="avatar-sm">{% if t.other_avatar %}<img src="{{ url_for('static', filename=t.other_avatar) }}">{% else %}{{ t.other_name[:1] }}{% endif %}</div>
+          <div class="thread-copy"><strong>{{ t.other_name }}</strong><span>{{ t.book_title or 'Genel konuşma' }}</span><p>{{ t.body }}</p></div>
+          <em>›</em>
+        </a>
+      {% else %}<div class="empty-state">Henüz mesaj yok.</div>{% endfor %}
+      </div>
+    </section>
+
+    <section id="kitaplarim" class="panel">
+      <div class="panel-title"><h2>Kitaplarım</h2><a class="btn small primary" href="{{ url_for('book_new') }}">Yeni Kitap</a></div>
+      <div class="mini-list">{% for b in my_books %}<div class="mini-row"><div><strong>{{ b.title }}</strong><span>{{ 'Yayında' if b.status=='active' else 'Yayında değil' }} · {% if b.donation %}Bağış{% else %}{{ b.price }} TL{% endif %}</span></div>{% if b.status=='active' %}<form method="post" action="{{ url_for('delete_book', book_id=b.id) }}"><button class="btn danger small">Yayından Kaldır</button></form>{% endif %}</div>{% else %}<div class="empty-state">Henüz kitap eklemedin.</div>{% endfor %}</div>
+    </section>
+
+    <section id="favoriler" class="panel">
+      <div class="panel-title"><h2>Favorilerim</h2></div>
+      <div class="mini-list">{% for f in favs %}<a class="mini-row" href="{{ url_for('book_detail', book_id=f.id) }}"><div><strong>{{ f.title }}</strong><span>{{ f.user_name }} · {{ f.city }}</span></div></a>{% else %}<div class="empty-state">Favori kitabın yok.</div>{% endfor %}</div>
+    </section>
+
+    <section id="ayarlar" class="panel settings-grid">
+      <form method="post" enctype="multipart/form-data" class="settings-card"><input type="hidden" name="action" value="profile"><h2>Profil Bilgileri</h2><input name="name" value="{{ g.user.name }}" placeholder="Ad soyad"><div class="grid2"><select name="city" data-city-select><option value="">Şehir seç</option>{% for c in CITIES %}<option {% if g.user.city==c %}selected{% endif %}>{{c}}</option>{% endfor %}</select><select name="district" data-district-select data-current="{{ g.user.district or '' }}"><option value="">İlçe seç</option></select></div><textarea name="bio" placeholder="Kendinden bahset">{{ g.user.bio or '' }}</textarea><label class="file">Profil fotoğrafı<input type="file" name="avatar" accept="image/*"></label><button class="btn primary">Kaydet</button></form>
+      <form method="post" class="settings-card"><input type="hidden" name="action" value="password"><h2>Şifre Değiştir</h2><input type="password" name="old_password" placeholder="Eski şifre"><input type="password" name="new_password" placeholder="Yeni şifre"><button class="btn primary">Şifreyi Güncelle</button></form>
+    </section>
+  </div>
+</div>
+{% endblock %}

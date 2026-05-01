@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}KitapNerede{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">K</span><span>KitapNerede</span></a>
+  <nav class="nav">
+    <a href="{{ url_for('index') }}">Kitap Ara</a>
+    {% if g.user %}
+      <a class="primary-link" href="{{ url_for('book_new') }}">Kitap Ekle</a>
+      <a href="{{ url_for('profile') }}">Profilim{% if unread_count %}<b class="badge">{{ unread_count }}</b>{% endif %}</a>
+      {% if g.user.role == 'admin' %}<a href="{{ url_for('admin') }}">Yönetim</a>{% endif %}
+      <a href="{{ url_for('logout') }}">Çıkış</a>
+    {% else %}
+      <a href="{{ url_for('login') }}">Giriş</a>
+      <a class="primary-link" href="{{ url_for('register') }}">Ücretsiz Üye Ol</a>
+    {% endif %}
+  </nav>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}<div class="flash-wrap">{% for cat,msg in messages %}<div class="flash {{cat}}">{{ msg }}</div>{% endfor %}</div>{% endif %}
+{% endwith %}
+
+<div class="page-shell">
+  <aside class="side-ads left">{% include 'partials/side_ads.html' with context %}</aside>
+  <main class="content">{% block content %}{% endblock %}</main>
+  <aside class="side-ads right">{% include 'partials/side_ads_right.html' with context %}</aside>
+</div>
+
+<footer class="footer">KitapNerede.com · Kitapları şehir şehir buluşturan sosyal pazar yeri</footer>
+<script>
+window.KITAP_DISTRICTS = {{ DISTRICTS|tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

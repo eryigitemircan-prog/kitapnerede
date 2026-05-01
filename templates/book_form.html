@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Kitap Ekle · KitapNerede{% endblock %}
+{% block content %}
+<section class="form-hero"><span class="eyebrow">Yeni ilan</span><h1>Kitabını şehirdeki okurlarla buluştur.</h1><p>Bağış değilse fiyat zorunludur. Bağış seçilirse fiyat otomatik 0 olur.</p></section>
+<form class="big-form" method="post" enctype="multipart/form-data">
+  <div class="grid2"><input name="title" placeholder="Kitap adı *" required><input name="author" placeholder="Yazar"></div>
+  <div class="grid2"><select name="category"><option value="">Kategori seç</option>{% for c in CATEGORIES %}<option>{{c}}</option>{% endfor %}</select><select name="book_condition"><option value="">Durum seç</option>{% for c in CONDITIONS %}<option>{{c}}</option>{% endfor %}</select></div>
+  <div class="grid2"><select name="city" data-city-select><option value="">Şehir seç</option>{% for c in CITIES %}<option>{{c}}</option>{% endfor %}</select><select name="district" data-district-select><option value="">İlçe seç</option></select></div>
+  <div class="sell-row"><label class="check big"><input id="donationCheck" type="checkbox" name="donation" value="1"> Bu kitabı bağışlıyorum</label><input id="priceInput" name="price" type="number" step="0.01" min="0" placeholder="Fiyat TL"></div>
+  <textarea name="description" placeholder="Kitabın durumu, teslim şekli, notların..."></textarea>
+  <label class="file">Kitap fotoğrafı ekle<input type="file" name="image" accept="image/*"></label>
+  <button class="btn primary full">Kitabı Yayına Al</button>
+</form>
+{% endblock %}

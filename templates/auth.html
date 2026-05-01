@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Üye Ol' if mode=='register' else 'Giriş Yap' }} · KitapNerede{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+  <div class="auth-art"><span class="eyebrow">KitapNerede</span><h1>{{ 'Yeni hesabını oluştur' if mode=='register' else 'Tekrar hoş geldin' }}</h1><p>Kitap ekle, favorile, şehir ve ilçene göre ara, satıcıyla mesajlaş.</p></div>
+  <form class="auth-card" method="post">
+    <h2>{{ 'Ücretsiz Üye Ol' if mode=='register' else 'Giriş Yap' }}</h2>
+    {% if mode=='register' %}<input name="name" placeholder="Ad soyad" required>{% endif %}
+    <input type="email" name="email" placeholder="E-posta" required>
+    <input type="password" name="password" placeholder="Şifre" required>
+    {% if mode=='register' %}<div class="grid2"><select name="city" data-city-select><option value="">Şehir seç</option>{% for c in CITIES %}<option>{{c}}</option>{% endfor %}</select><select name="district" data-district-select><option value="">İlçe seç</option></select></div>{% endif %}
+    <button class="btn primary full">{{ 'Hesap Oluştur' if mode=='register' else 'Giriş Yap' }}</button>
+    <p class="switch">{% if mode=='register' %}Zaten üye misin? <a href="{{ url_for('login') }}">Giriş yap</a>{% else %}Hesabın yok mu? <a href="{{ url_for('register') }}">Üye ol</a>{% endif %}</p>
+  </form>
+</section>
+{% endblock %}
