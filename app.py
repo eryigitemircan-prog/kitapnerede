@@ -225,6 +225,13 @@ def init_db():
     db.commit(); db.close()
 
 @app.before_request
+def database_setup_once():
+    if not getattr(app, '_database_ready', False):
+        init_db()
+        app._database_ready = True
+
+
+@app.before_request
 def load_user():
     g.user = None
     if session.get('user_id'):
@@ -451,5 +458,8 @@ def forbidden(e): return render_template('error.html', code=403, message='Bu ala
 @app.errorhandler(404)
 def not_found(e): return render_template('error.html', code=404, message='Sayfa bulunamadı.'), 404
 
+with app.app_context():
+    init_db()
+
 if __name__ == '__main__':
-    init_db(); app.run(debug=True)
+    app.run(debug=True)
